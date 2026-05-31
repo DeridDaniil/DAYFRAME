@@ -44,6 +44,7 @@ export default function FocusTimer() {
 
   return (
     <SurfaceSection
+      id="focus-timer"
       index="03"
       label={t('workspace.timerTitle')}
       action={<span className="type-label text-[var(--ink-50)]">{mode}</span>}

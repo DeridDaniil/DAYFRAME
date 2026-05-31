@@ -49,13 +49,35 @@ export default function WorkspacePage() {
   const closeModal = () => setModal(null)
   const closeConfirm = () => setConfirm(null)
 
+  // The focus timer lives further down the page; after starting a block from a
+  // task, bring it into view so the user actually sees it counting (it is
+  // otherwise off-screen, especially on mobile). Skips the scroll when it is
+  // already fully visible, and honours reduced motion.
+  function revealFocusTimer() {
+    if (typeof window === 'undefined') return
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById('focus-timer')
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight
+      if (rect.top >= 0 && rect.bottom <= viewportHeight) return
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+    })
+  }
+
+  function startFocusAndReveal(taskId: string) {
+    startFocusTask(taskId)
+    revealFocusTimer()
+  }
+
   // Start a focus block from a task. Guard against silently wiping a running
   // session — confirm first, otherwise start immediately.
   function handleStartFocus(task: Task) {
     if (store.timer.mode === 'running') {
       setConfirm({ kind: 'replace-timer', task })
     } else {
-      startFocusTask(task.id)
+      startFocusAndReveal(task.id)
     }
   }
 
@@ -185,8 +207,9 @@ export default function WorkspacePage() {
           confirmLabel={t('forms.replaceTimerConfirm')}
           cancelLabel={t('common.cancel')}
           onConfirm={() => {
-            startFocusTask(confirm.task.id)
+            const { task } = confirm
             closeConfirm()
+            startFocusAndReveal(task.id)
           }}
           onCancel={closeConfirm}
         />

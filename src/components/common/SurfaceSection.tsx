@@ -8,6 +8,8 @@ interface SurfaceSectionProps {
   action?: ReactNode
   children: ReactNode
   className?: string
+  /** Optional DOM id, e.g. for scroll targeting. */
+  id?: string
   /**
    * Stretch the content area to fill the section's height. Used when two
    * sections share a grid row and a child panel should reach equal height
@@ -27,10 +29,12 @@ export default function SurfaceSection({
   action,
   children,
   className = '',
+  id,
   fill = false,
 }: SurfaceSectionProps) {
   return (
     <section
+      id={id}
       className={`py-[var(--space-section)] ${fill ? 'flex flex-col' : ''} ${className}`}
     >
       <div className="flex items-center justify-between gap-4">
